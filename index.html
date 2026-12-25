@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DSA Progress Tracker — a private, local log of solved coding problems.">
+  <meta name="theme-color" content="#0c1222">
+  <title>DSA Progress Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b5cf6'/%3E%3Cpath d='M9 12h14M9 16h9M9 20h11' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
+        <div>
+          <p class="brand-name">DSA Progress Tracker</p>
+          <p class="brand-tag">Saved in this browser</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav-btn is-active" data-view="dashboard" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4Z"/><path d="M9 20v-6h6v6"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="history">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>
+          <span>Day-wise History</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="problems">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12"/><path d="M4 7h.01M4 12h.01M4 17h.01"/></svg>
+          <span>All Problems</span>
+          <span class="nav-count" id="nav-count-problems">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="favorites">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.4 2.5 5.1 5.6.8-4 3.9.9 5.6L12 16.2 6.9 18.8l1-5.6-4.1-3.9 5.6-.8Z"/></svg>
+          <span>Favorites</span>
+          <span class="nav-count" id="nav-count-favorites">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary js-add">Add Problem</button>
+        <button type="button" class="btn btn-ghost" id="export-btn">Export Data</button>
+        <button type="button" class="btn btn-ghost" id="import-btn">Import Data</button>
+        <input type="file" id="import-input" accept="application/json,.json" hidden>
+        <p class="sidebar-note">Press N to add a problem. Export a JSON file if you want a backup.</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>DSA Progress Tracker</h1>
+          <p class="subtitle">My coding journey, one problem at a time.</p>
+        </div>
+        <button type="button" class="btn btn-primary js-add" id="top-add">
+          <span class="full-label">Add Problem</span>
+          <span class="short-label">Add</span>
+        </button>
+      </header>
+
+      <div class="filters" id="global-filters" hidden>
+        <label class="sr-only" for="search-input">Search by problem name</label>
+        <input type="search" id="search-input" placeholder="Search by problem name" autocomplete="off">
+        <label class="sr-only" for="filter-difficulty">Filter by difficulty</label>
+        <select id="filter-difficulty"></select>
+        <label class="sr-only" for="filter-pattern">Filter by DSA pattern</label>
+        <select id="filter-pattern"></select>
+        <label class="check-inline">
+          <input type="checkbox" id="filter-favorites">
+          <span>Favorites only</span>
+        </label>
+        <button type="button" class="btn btn-ghost" data-action="clear-filters">Clear filters</button>
+      </div>
+
+      <main id="main-content">
+        <section class="view" id="view-dashboard" data-view="dashboard">
+          <div class="empty-card" id="empty-hero" hidden>
+            <div class="empty-mark" aria-hidden="true">★</div>
+            <h2>Your DSA journey starts here.</h2>
+            <p>Save a problem, keep the solution, and watch each day of practice show up here.</p>
+            <button type="button" class="btn btn-primary js-add">Add Your First Problem</button>
+          </div>
+
+          <div class="stats-grid">
+            <button type="button" class="stat-card stat-total" data-action="show-all" title="Show all problems">
+              <span class="stat-label">Total solved</span>
+              <span class="stat-value" id="stat-total">0</span>
+            </button>
+            <button type="button" class="stat-card stat-easy" data-action="filter-difficulty" data-difficulty="Easy" title="Show Easy problems">
+              <span class="stat-label">Easy</span>
+              <span class="stat-value" id="stat-easy">0</span>
+            </button>
+            <button type="button" class="stat-card stat-medium" data-action="filter-difficulty" data-difficulty="Medium" title="Show Medium problems">
+              <span class="stat-label">Medium</span>
+              <span class="stat-value" id="stat-medium">0</span>
+            </button>
+            <button type="button" class="stat-card stat-hard" data-action="filter-difficulty" data-difficulty="Hard" title="Show Hard problems">
+              <span class="stat-label">Hard</span>
+              <span class="stat-value" id="stat-hard">0</span>
+            </button>
+            <button type="button" class="stat-card stat-favorites" data-action="go" data-view="favorites" title="Open favorites">
+              <span class="stat-label">Favorites</span>
+              <span class="stat-value" id="stat-favorites">0</span>
+            </button>
+            <button type="button" class="stat-card stat-days" data-action="go" data-view="history" title="Days with at least one solved problem">
+              <span class="stat-label">Active days</span>
+              <span class="stat-value" id="stat-days">0</span>
+            </button>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Recent problems</h2>
+              </div>
+              <div id="recent-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Difficulty distribution</h2>
+              </div>
+              <div id="distribution"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Daily solving activity</h2>
+              <p>Last 14 days</p>
+            </div>
+            <div id="activity-chart" class="activity-chart" role="group" aria-label="Problems solved over the last 14 days"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Activity calendar</h2>
+              <div class="month-nav">
+                <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+                <h3 id="cal-label">Calendar</h3>
+                <button type="button" class="icon-btn" id="cal-next" aria-label="Next month">&rsaquo;</button>
+              </div>
+            </div>
+            <div id="calendar"></div>
+            <div class="legend" aria-hidden="true">
+              <span>Less</span>
+              <span class="swatch"></span>
+              <span class="swatch level-1"></span>
+              <span class="swatch level-2"></span>
+              <span class="swatch level-3"></span>
+              <span>More</span>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-history" data-view="history" hidden>
+          <div class="view-toolbar">
+            <p id="history-summary" aria-live="polite"></p>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost btn-small" id="expand-all">Expand all</button>
+              <button type="button" class="btn btn-ghost btn-small" id="collapse-all">Collapse all</button>
+            </div>
+          </div>
+          <div id="history-list"></div>
+        </section>
+
+        <section class="view" id="view-problems" data-view="problems" hidden>
+          <p id="problems-summary" class="view-summary" aria-live="polite"></p>
+          <div id="problems-list"></div>
+        </section>
+
+        <section class="view" id="view-favorites" data-view="favorites" hidden>
+          <div class="filters filters-inline">
+            <label class="sr-only" for="fav-difficulty">Filter favorites by difficulty</label>
+            <select id="fav-difficulty"></select>
+            <label class="sr-only" for="fav-pattern">Filter favorites by DSA pattern</label>
+            <select id="fav-pattern"></select>
+            <button type="button" class="btn btn-ghost" data-action="clear-fav-filters">Clear filters</button>
+          </div>
+          <p id="favorites-summary" class="view-summary" aria-live="polite"></p>
+          <div id="favorites-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="modal" id="form-modal" hidden>
+    <div class="modal-backdrop" data-action="close" data-close="form"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <header class="modal-header">
+        <h2 id="form-title">Add Problem</h2>
+        <button type="button" class="icon-btn" data-action="close" data-close="form" aria-label="Close">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <form id="problem-form" class="modal-form" novalidate>
+        <div class="modal-body">
+          <p class="form-error" id="form-error" hidden></p>
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Problem name <abbr class="req" title="required">*</abbr></span>
+              <input id="problem-name" type="text" maxlength="140" placeholder="Two Sum" autocomplete="off">
+            </label>
+            <label class="field span-2">
+              <span>LeetCode URL <span class="optional">(optional)</span></span>
+              <input id="problem-url" type="url" inputmode="url" placeholder="https://leetcode.com/problems/two-sum/" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Difficulty <abbr class="req" title="required">*</abbr></span>
+              <select id="problem-difficulty"></select>
+            </label>
+            <label class="field">
+              <span>DSA pattern <abbr class="req" title="required">*</abbr></span>
+              <select id="problem-pattern"></select>
+            </label>
+            <label class="field">
+              <span>Date solved <abbr class="req" title="required">*</abbr></span>
+              <input id="problem-date" type="date">
+            </label>
+            <label class="field fav-field">
+              <span>Favorite</span>
+              <span class="check-row">
+                <input id="problem-favorite" type="checkbox">
+                <span class="star-inline" aria-hidden="true">★</span>
+                <span>Mark as favorite</span>
+              </span>
+            </label>
+            <label class="field span-2">
+              <span>Solution code <span class="optional">(optional)</span></span>
+              <textarea id="problem-solution" rows="10" spellcheck="false" placeholder="Paste your solution in any language"></textarea>
+            </label>
+            <label class="field span-2">
+              <span>Personal note <span class="optional">(optional)</span></span>
+              <textarea id="problem-note" rows="3" maxlength="4000" placeholder="What did you learn?"></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-action="close" data-close="form">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="form-submit">Save Problem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="detail-modal" hidden>
+    <div class="modal-backdrop" data-action="close" data-close="detail"></div>
+    <div class="modal-dialog modal-wide" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header class="modal-header">
+        <h2 id="detail-title">Problem</h2>
+        <button type="button" class="icon-btn" data-action="close" data-close="detail" data-autofocus aria-label="Close">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="detail-body"></div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="detail-favorite">Add favorite</button>
+        <button type="button" class="btn btn-ghost" id="detail-edit">Edit</button>
+        <button type="button" class="btn btn-danger" id="detail-delete">Delete</button>
+        <button type="button" class="btn btn-primary" id="detail-copy">Copy Solution</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="delete-modal" hidden>
+    <div class="modal-backdrop" data-action="close" data-close="delete"></div>
+    <div class="modal-dialog modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-message">
+      <header class="modal-header">
+        <h2 id="delete-title">Delete problem?</h2>
+      </header>
+      <div class="modal-body">
+        <p id="delete-message">This removes the problem from this browser.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-action="close" data-close="delete" data-autofocus>Keep problem</button>
+        <button type="button" class="btn btn-danger" id="delete-confirm">Delete problem</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="import-modal" hidden>
+    <div class="modal-backdrop" data-action="close" data-close="import"></div>
+    <div class="modal-dialog modal-small" role="dialog" aria-modal="true" aria-labelledby="import-title" aria-describedby="import-message">
+      <header class="modal-header">
+        <h2 id="import-title">Import backup</h2>
+      </header>
+      <div class="modal-body">
+        <p id="import-message"></p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-action="close" data-close="import">Cancel</button>
+        <button type="button" class="btn btn-danger" id="import-replace">Replace existing data</button>
+        <button type="button" class="btn btn-primary" id="import-merge" data-autofocus>Merge</button>
+      </footer>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript">JavaScript is required for DSA Progress Tracker. Enable JavaScript and refresh this page.</p>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
